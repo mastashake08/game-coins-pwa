@@ -8,7 +8,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum,web'])->group(function () {
     Route::prefix('tokens')->group(function () {
         Route::get('balance', [TokenController::class, 'balance']);
         Route::post('add', [TokenController::class, 'add']);

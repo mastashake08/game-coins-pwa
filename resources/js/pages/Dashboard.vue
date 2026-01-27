@@ -60,9 +60,9 @@ const recentTransactions = computed(() => transactions.value.slice(0, 5));
                         <Link href="/tokens" class="flex-1">
                             <Button class="w-full" size="sm">Manage</Button>
                         </Link>
-                        <Link href="/billing" class="flex-1">
-                            <Button variant="outline" class="w-full" size="sm">Billing</Button>
-                        </Link>
+                        <form method="GET" action="/billing" class="flex-1">
+                            <Button type="submit" variant="outline" class="w-full" size="sm">Billing</Button>
+                        </form>
                     </CardFooter>
                 </Card>
 
@@ -96,15 +96,15 @@ const recentTransactions = computed(() => transactions.value.slice(0, 5));
                                 Add Tokens
                             </Button>
                         </Link>
-                        <Link href="/billing">
-                            <Button variant="outline" class="w-full justify-start" size="sm">
+                        <form method="GET" action="/billing" class="w-full">
+                            <Button type="submit" variant="outline" class="w-full justify-start" size="sm">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
                                     <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
                                     <path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd" />
                                 </svg>
                                 Billing Portal
                             </Button>
-                        </Link>
+                        </form>
                         <Link href="/settings/profile">
                             <Button variant="outline" class="w-full justify-start" size="sm">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">

@@ -66,7 +66,7 @@ const formatDate = (timestamp: number) => {
                 </p>
             </div>
 
-            <AlertError v-if="error" :message="error" />
+            <AlertError v-if="error" :errors="[error]" />
             <div v-if="successMessage" class="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
                 <p class="text-sm text-green-800 dark:text-green-200">{{ successMessage }}</p>
             </div>
