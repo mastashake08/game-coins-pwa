@@ -1,6 +1,14 @@
 # Copilot Instructions
 
-This is a Laravel 12 + Vue 3 PWA payment handler using Inertia.js, Laravel Fortify, and shadcn-vue components.
+This is a Laravel 12 + Vue 3 PWA payment handler API using Inertia.js, Laravel Fortify, Laravel Cashier, and shadcn-vue components.
+
+## Payment Handler API
+
+**Token System**: 1 cent = 1 token
+- Uses Laravel Cashier's balance management system (`Billable` trait)
+- All balance operations use Cashier methods: `creditBalance()`, `deductBalance()`, `balance()`
+- Transaction history tracked automatically via Stripe balance transactions
+- API endpoints at `/api/v1/tokens/*` protected by Sanctum authentication
 
 ## Development Methodology
 

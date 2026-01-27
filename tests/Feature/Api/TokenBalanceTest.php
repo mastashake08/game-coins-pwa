@@ -1,0 +1,166 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+});
+
+test('authenticated user can get their token balance', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(1000); // 1000 cents = 1000 tokens
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->getJson('/api/v1/tokens/balance');
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'data' => [
+                'balance',
+                'balance_in_cents',
+                'balance_in_dollars',
+            ],
+        ])
+        ->assertJson([
+            'data' => [
+                'balance' => 1000,
+                'balance_in_cents' => 1000,
+                'balance_in_dollars' => '10.00',
+            ],
+        ]);
+});
+
+test('unauthenticated user cannot get token balance', function () {
+    $response = $this->getJson('/api/v1/tokens/balance');
+
+    $response->assertUnauthorized();
+});
+
+test('authenticated user can add tokens to their balance', function () {
+    $this->user->createAsStripeCustomer();
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/add', [
+            'amount' => 500,
+        ]);
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'data' => [
+                'balance',
+                'balance_in_cents',
+                'balance_in_dollars',
+                'added',
+            ],
+            'message',
+        ])
+        ->assertJson([
+            'data' => [
+                'balance' => 500,
+                'added' => 500,
+            ],
+            'message' => 'Tokens added successfully',
+        ]);
+
+    expect($this->user->balance())->toBe(500);
+});
+
+test('adding tokens requires a positive amount', function () {
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/add', [
+            'amount' => -100,
+        ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['amount']);
+});
+
+test('authenticated user can deduct tokens from their balance', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(1000);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', [
+            'amount' => 300,
+        ]);
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'data' => [
+                'balance',
+                'balance_in_cents',
+                'balance_in_dollars',
+                'deducted',
+            ],
+            'message',
+        ])
+        ->assertJson([
+            'data' => [
+                'balance' => 700,
+                'deducted' => 300,
+            ],
+            'message' => 'Tokens deducted successfully',
+        ]);
+
+    expect($this->user->balance())->toBe(700);
+});
+
+test('cannot deduct more tokens than available', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(100);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', [
+            'amount' => 200,
+        ]);
+
+    $response->assertUnprocessable()
+        ->assertJson([
+            'message' => 'Insufficient token balance',
+        ]);
+
+    expect($this->user->balance())->toBe(100);
+});
+
+test('deducting tokens requires a positive amount', function () {
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', [
+            'amount' => 0,
+        ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['amount']);
+});
+
+test('authenticated user can get token transaction history', function () {
+    $this->user->createAsStripeCustomer();
+    
+    // Add some tokens
+    $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/add', ['amount' => 500]);
+
+    // Deduct some tokens
+    $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', ['amount' => 200]);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->getJson('/api/v1/tokens/transactions');
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'data' => [
+                '*' => [
+                    'id',
+                    'type',
+                    'amount',
+                    'balance_after',
+                    'description',
+                    'created_at',
+                ],
+            ],
+        ])
+        ->assertJsonCount(2, 'data');
+});
