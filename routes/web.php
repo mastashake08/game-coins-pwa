@@ -18,4 +18,22 @@ Route::get('tokens', function () {
     return Inertia::render('Tokens');
 })->middleware(['auth', 'verified'])->name('tokens');
 
+Route::get('payment', function () {
+    // Parse payment request from query parameters
+    $paymentRequest = null;
+    
+    if (request()->has('payment_request')) {
+        $paymentRequest = [
+            'id' => request('payment_request'),
+            'amount' => (int) request('amount', 0),
+            'description' => request('description', 'Payment'),
+            'origin' => request('origin', 'Unknown'),
+        ];
+    }
+    
+    return Inertia::render('PaymentHandler', [
+        'paymentRequest' => $paymentRequest,
+    ]);
+})->middleware(['auth', 'verified'])->name('payment');
+
 require __DIR__.'/settings.php';

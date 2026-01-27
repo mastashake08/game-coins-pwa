@@ -88,10 +88,22 @@ async function handlePaymentRequest(event) {
         const paymentRequestEvent = event;
         const paymentRequestId = paymentRequestEvent.paymentRequestId;
         const methodData = paymentRequestEvent.methodData;
+        const details = paymentRequestEvent.total;
         const paymentRequestOrigin = paymentRequestEvent.paymentRequestOrigin;
         
-        // Open a window to show payment UI
-        const windowClient = await self.clients.openWindow('/tokens?payment_request=' + paymentRequestId);
+        // Extract payment amount and convert to tokens (cents)
+        const amount = Math.round(details.amount.value * 100);
+        const description = details.label || 'Payment';
+        
+        // Build payment URL with parameters
+        const paymentUrl = new URL('/payment', self.location.origin);
+        paymentUrl.searchParams.set('payment_request', paymentRequestId);
+        paymentUrl.searchParams.set('amount', amount.toString());
+        paymentUrl.searchParams.set('description', description);
+        paymentUrl.searchParams.set('origin', paymentRequestOrigin);
+        
+        // Open payment handler window
+        const windowClient = await self.clients.openWindow(paymentUrl.toString());
         
         // Wait for payment to be processed
         return new Promise((resolve, reject) => {
