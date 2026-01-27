@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
+import { onMounted } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTokens } from '@/composables/useTokens';
 import { dashboard } from '@/routes';
-import { type BreadcrumbItem } from '@/types';
+import type { BreadcrumbItem } from '@/types';
 import PlaceholderPattern from '../components/PlaceholderPattern.vue';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -11,6 +15,12 @@ const breadcrumbs: BreadcrumbItem[] = [
         href: dashboard().url,
     },
 ];
+
+const { balance, loading, fetchBalance } = useTokens();
+
+onMounted(() => {
+    fetchBalance();
+});
 </script>
 
 <template>
@@ -21,11 +31,30 @@ const breadcrumbs: BreadcrumbItem[] = [
             class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
         >
             <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-                <div
-                    class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <PlaceholderPattern />
-                </div>
+                <Card class="col-span-1">
+                    <CardHeader>
+                        <CardTitle>Token Balance</CardTitle>
+                        <CardDescription>Your current token balance</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div v-if="loading" class="text-center py-4">
+                            <p class="text-muted-foreground">Loading...</p>
+                        </div>
+                        <div v-else-if="balance" class="text-center">
+                            <div class="text-4xl font-bold text-primary">
+                                {{ balance.balance }}
+                            </div>
+                            <div class="text-sm text-muted-foreground">
+                                tokens (${{ balance.balance_in_dollars }})
+                            </div>
+                        </div>
+                    </CardContent>
+                    <CardFooter>
+                        <Link href="/tokens" class="w-full">
+                            <Button class="w-full">Manage Tokens</Button>
+                        </Link>
+                    </CardFooter>
+                </Card>
                 <div
                     class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
                 >

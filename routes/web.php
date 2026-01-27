@@ -14,4 +14,8 @@ Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('tokens', function () {
+    return Inertia::render('Tokens');
+})->middleware(['auth', 'verified'])->name('tokens');
+
 require __DIR__.'/settings.php';
