@@ -36,4 +36,12 @@ Route::get('payment', function () {
     ]);
 })->middleware(['auth', 'verified'])->name('payment');
 
+Route::get('billing', function () {
+    return request()->user()->redirectToBillingPortal(route('dashboard'));
+})->middleware(['auth', 'verified'])->name('billing');
+
+Route::get('api-docs', function () {
+    return Inertia::render('ApiDocs');
+})->name('api-docs');
+
 require __DIR__.'/settings.php';
