@@ -40,7 +40,7 @@ class TokenController extends Controller
 
             return response()->json([
                 'data' => $result,
-                'message' => 'Tokens added successfully',
+                'message' => 'Checkout session created successfully',
             ]);
         } catch (\Exception $e) {
             return response()->json([

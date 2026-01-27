@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
+
+Route::post('/stripe/webhook', [WebhookController::class, '__invoke'])->name('cashier.webhook');
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [

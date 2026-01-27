@@ -18,8 +18,10 @@ export type TokenBalanceResponse = {
 };
 
 export type TokenAddResponse = {
-    data: TokenBalance & {
-        added: number;
+    data: {
+        checkout_url: string;
+        session_id: string;
+        amount: number;
     };
     message: string;
 };

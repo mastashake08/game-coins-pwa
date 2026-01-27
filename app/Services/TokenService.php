@@ -26,13 +26,30 @@ class TokenService
      */
     public function addTokens(User $user, int $amount, ?string $description = null): array
     {
-        $user->creditBalance($amount, $description ?? 'Token credit');
+        // Create a Stripe Checkout session for purchasing tokens
+        $checkout = $user->checkout([
+            'price_data' => [
+                'currency' => 'usd',
+                'product_data' => [
+                    'name' => $description ?? 'Token Purchase',
+                    'description' => sprintf('Purchase %d tokens (%s)', $amount, number_format($amount / 100, 2)),
+                ],
+                'unit_amount' => $amount, // Amount in cents
+            ],
+            'quantity' => 1,
+        ], [
+            'success_url' => route('tokens').'?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => route('tokens'),
+            'metadata' => [
+                'token_amount' => $amount,
+                'description' => $description ?? 'Token credit',
+            ],
+        ]);
 
         return [
-            'balance' => $user->balance(),
-            'balance_in_cents' => $user->balance(),
-            'balance_in_dollars' => number_format($user->balance() / 100, 2, '.', ''),
-            'added' => $amount,
+            'checkout_url' => $checkout->url,
+            'session_id' => $checkout->id,
+            'amount' => $amount,
         ];
     }
 

@@ -40,11 +40,10 @@ export function useTokens() {
                 description,
             });
 
-            balance.value = {
-                balance: response.data.data.balance,
-                balance_in_cents: response.data.data.balance_in_cents,
-                balance_in_dollars: response.data.data.balance_in_dollars,
-            };
+            // Redirect to Stripe Checkout
+            if (response.data.data.checkout_url) {
+                window.location.href = response.data.data.checkout_url;
+            }
 
             return response.data;
         } catch (e) {
