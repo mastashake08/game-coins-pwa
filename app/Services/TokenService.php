@@ -55,10 +55,11 @@ class TokenService
 
     /**
      * Deduct tokens from user's balance.
+     * If merchant_id is provided, transfer tokens to merchant's balance.
      *
      * @throws \Exception
      */
-    public function deductTokens(User $user, int $amount, ?string $description = null): array
+    public function deductTokens(User $user, int $amount, ?string $description = null, ?string $merchantId = null): array
     {
         $currentBalance = $user->balance();
 
@@ -66,6 +67,34 @@ class TokenService
             throw new \Exception('Insufficient token balance');
         }
 
+        // If merchant transfer is requested, use a database transaction
+        if ($merchantId) {
+            $merchant = User::where('stripe_id', $merchantId)->firstOrFail();
+            
+            DB::transaction(function () use ($user, $merchant, $amount, $description) {
+                // Deduct from user
+                $user->deductBalance(
+                    $amount, 
+                    $description ? "Payment: {$description}" : "Payment to merchant {$merchant->stripe_id}"
+                );
+                
+                // Credit to merchant
+                $merchant->creditBalance(
+                    $amount,
+                    $description ? "Received: {$description}" : "Payment from user {$user->stripe_id}"
+                );
+            });
+
+            return [
+                'balance' => $user->balance(),
+                'balance_in_cents' => $user->balance(),
+                'balance_in_dollars' => number_format($user->balance() / 100, 2, '.', ''),
+                'deducted' => $amount,
+                'merchant_credited' => $amount,
+            ];
+        }
+
+        // Standard deduction without merchant transfer
         $user->deductBalance($amount, $description ?? 'Token debit');
 
         return [

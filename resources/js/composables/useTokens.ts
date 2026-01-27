@@ -54,7 +54,7 @@ export function useTokens() {
         }
     };
 
-    const deductTokens = async (amount: number, description?: string) => {
+    const deductTokens = async (amount: number, description?: string, merchantId?: string) => {
         loading.value = true;
         error.value = null;
 
@@ -62,6 +62,7 @@ export function useTokens() {
             const response = await axios.post<TokenDeductResponse>('/api/v1/tokens/deduct', {
                 amount,
                 description,
+                merchant_id: merchantId,
             });
 
             balance.value = {

@@ -164,3 +164,80 @@ test('authenticated user can get token transaction history', function () {
         ])
         ->assertJsonCount(2, 'data');
 });
+
+test('user can deduct tokens and transfer to merchant', function () {
+    $merchant = User::factory()->create();
+    $merchant->createAsStripeCustomer();
+    
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(1000);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', [
+            'amount' => 300,
+            'merchant_id' => $merchant->stripe_id,
+            'description' => 'Purchase from merchant',
+        ]);
+
+    $response->assertOk()
+        ->assertJson([
+            'data' => [
+                'balance' => 700,
+                'deducted' => 300,
+                'merchant_credited' => 300,
+            ],
+            'message' => 'Tokens deducted and transferred to merchant successfully',
+        ]);
+
+    expect($this->user->balance())->toBe(700);
+    expect($merchant->balance())->toBe(300);
+});
+
+test('merchant id must exist when transferring tokens', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(1000);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', [
+            'amount' => 300,
+            'merchant_id' => 'cus_nonexistent',
+        ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['merchant_id']);
+});
+
+test('cannot transfer tokens to self as merchant', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(1000);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', [
+            'amount' => 300,
+            'merchant_id' => $this->user->stripe_id,
+        ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['merchant_id']);
+});
+
+test('deduct without merchant id works as before', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(1000);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/deduct', [
+            'amount' => 300,
+        ]);
+
+    $response->assertOk()
+        ->assertJson([
+            'data' => [
+                'balance' => 700,
+                'deducted' => 300,
+            ],
+            'message' => 'Tokens deducted successfully',
+        ]);
+
+    expect($this->user->balance())->toBe(700);
+});

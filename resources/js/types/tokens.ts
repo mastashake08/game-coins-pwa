@@ -29,6 +29,7 @@ export type TokenAddResponse = {
 export type TokenDeductResponse = {
     data: TokenBalance & {
         deducted: number;
+        merchant_credited?: number;
     };
     message: string;
 };

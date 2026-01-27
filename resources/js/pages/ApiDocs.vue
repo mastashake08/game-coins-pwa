@@ -239,16 +239,17 @@ Content-Type: application/json</code></pre>
                                     </span>
                                     <code class="text-sm">/tokens/deduct</code>
                                 </div>
-                                <p class="text-sm text-muted-foreground">Debit tokens from the user's balance.</p>
+                                <p class="text-sm text-muted-foreground">Debit tokens from the user's balance. Optionally transfer tokens to a merchant.</p>
                                 <div class="space-y-2">
                                     <h5 class="text-sm font-semibold">Request Body</h5>
                                     <pre class="rounded-lg bg-muted p-4 overflow-x-auto text-xs"><code>{
   "amount": 300,
-  "description": "Payment for service" // optional
+  "description": "Payment for service", // optional
+  "merchant_id": "cus_abc123" // optional - Stripe customer ID of merchant
 }</code></pre>
                                 </div>
                                 <div class="space-y-2">
-                                    <h5 class="text-sm font-semibold">Response</h5>
+                                    <h5 class="text-sm font-semibold">Response (without merchant)</h5>
                                     <pre class="rounded-lg bg-muted p-4 overflow-x-auto text-xs"><code>{
   "data": {
     "balance": 1200,
@@ -258,6 +259,28 @@ Content-Type: application/json</code></pre>
   },
   "message": "Tokens deducted successfully"
 }</code></pre>
+                                </div>
+                                <div class="space-y-2">
+                                    <h5 class="text-sm font-semibold">Response (with merchant transfer)</h5>
+                                    <pre class="rounded-lg bg-muted p-4 overflow-x-auto text-xs"><code>{
+  "data": {
+    "balance": 1200,
+    "balance_in_cents": 1200,
+    "balance_in_dollars": "12.00",
+    "deducted": 300,
+    "merchant_credited": 300
+  },
+  "message": "Tokens deducted and transferred to merchant successfully"
+}</code></pre>
+                                </div>
+                                <div class="mt-4 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
+                                    <p class="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">Merchant Transfers</p>
+                                    <ul class="text-xs text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
+                                        <li>The <code>merchant_id</code> must be a valid Stripe customer ID</li>
+                                        <li>You cannot transfer tokens to yourself</li>
+                                        <li>Tokens are atomically deducted from your balance and credited to the merchant</li>
+                                        <li>Transaction descriptions show both sides of the transfer</li>
+                                    </ul>
                                 </div>
                             </div>
 

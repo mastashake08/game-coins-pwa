@@ -51,6 +51,7 @@ class TokenController extends Controller
 
     /**
      * Deduct tokens from the authenticated user's balance.
+     * Optionally transfer tokens to a merchant's balance.
      */
     public function deduct(DeductTokensRequest $request): JsonResponse
     {
@@ -58,12 +59,17 @@ class TokenController extends Controller
             $result = $this->tokenService->deductTokens(
                 auth()->user(),
                 $request->validated('amount'),
-                $request->validated('description')
+                $request->validated('description'),
+                $request->validated('merchant_id')
             );
+
+            $message = isset($result['merchant_credited'])
+                ? 'Tokens deducted and transferred to merchant successfully'
+                : 'Tokens deducted successfully';
 
             return response()->json([
                 'data' => $result,
-                'message' => 'Tokens deducted successfully',
+                'message' => $message,
             ]);
         } catch (\Exception $e) {
             return response()->json([

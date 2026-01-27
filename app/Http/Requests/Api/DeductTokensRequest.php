@@ -24,6 +24,7 @@ class DeductTokensRequest extends FormRequest
         return [
             'amount' => ['required', 'integer', 'min:1'],
             'description' => ['nullable', 'string', 'max:255'],
+            'merchant_id' => ['nullable', 'string', 'exists:users,stripe_id', 'different:' . $this->user()->stripe_id],
         ];
     }
 
@@ -36,6 +37,8 @@ class DeductTokensRequest extends FormRequest
             'amount.required' => 'Token amount is required',
             'amount.integer' => 'Token amount must be a valid integer',
             'amount.min' => 'Token amount must be at least 1',
+            'merchant_id.exists' => 'The selected merchant does not exist',
+            'merchant_id.different' => 'You cannot transfer tokens to yourself',
         ];
     }
 }
