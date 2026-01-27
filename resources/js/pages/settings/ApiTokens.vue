@@ -140,11 +140,9 @@ const formatDate = (dateString: string | null) => {
                     <div>
                         <Label class="text-sm font-medium">API Token</Label>
                         <div class="mt-1 flex gap-2">
-                            <Input
-                                :value="newlyCreatedToken.token"
-                                readonly
-                                class="font-mono text-sm"
-                            />
+                            <div class="flex-1 rounded-md border bg-muted px-3 py-2 font-mono text-sm break-all select-all">
+                                {{ newlyCreatedToken.token }}
+                            </div>
                             <Button
                                 @click="copyToken(newlyCreatedToken.token, 'new')"
                                 variant="outline"
