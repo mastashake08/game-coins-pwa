@@ -24,8 +24,20 @@ class DeductTokensRequest extends FormRequest
         return [
             'amount' => ['required', 'integer', 'min:1'],
             'description' => ['nullable', 'string', 'max:255'],
-            'merchant_id' => ['nullable', 'string', 'exists:users,stripe_id', 'different:' . $this->user()->stripe_id],
+            'merchant_id' => ['nullable', 'string', 'exists:users,stripe_id'],
         ];
+    }
+
+    /**
+     * Configure the validator instance.
+     */
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($this->filled('merchant_id') && $this->merchant_id === $this->user()->stripe_id) {
+                $validator->errors()->add('merchant_id', 'You cannot transfer tokens to yourself');
+            }
+        });
     }
 
     /**

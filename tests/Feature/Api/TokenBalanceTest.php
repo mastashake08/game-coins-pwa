@@ -189,8 +189,8 @@ test('user can deduct tokens and transfer to merchant', function () {
             'message' => 'Tokens deducted and transferred to merchant successfully',
         ]);
 
-    expect($this->user->balance())->toBe(700);
-    expect($merchant->balance())->toBe(300);
+    expect($this->user->fresh()->balance())->toBe(700);
+    expect($merchant->fresh()->balance())->toBe(300);
 });
 
 test('merchant id must exist when transferring tokens', function () {
@@ -261,7 +261,7 @@ test('user can request payout with sufficient balance', function () {
             'message',
         ]);
 
-    expect($this->user->balance())->toBe(0);
+    expect($this->user->fresh()->balance())->toBe(0);
 });
 
 test('payout requires minimum 1000 tokens', function () {
@@ -276,7 +276,7 @@ test('payout requires minimum 1000 tokens', function () {
             'message' => 'Minimum balance of 1000 tokens required for payout',
         ]);
 
-    expect($this->user->balance())->toBe(500);
+    expect($this->user->fresh()->balance())->toBe(500);
 });
 
 test('payout calculates 80 percent correctly', function () {
@@ -295,7 +295,7 @@ test('payout calculates 80 percent correctly', function () {
             ],
         ]);
 
-    expect($this->user->balance())->toBe(0);
+    expect($this->user->fresh()->balance())->toBe(0);
 });
 
 test('payout fails without stripe customer', function () {
