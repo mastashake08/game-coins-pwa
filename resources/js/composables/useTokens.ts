@@ -6,6 +6,7 @@ import type {
     TokenBalance,
     TokenBalanceResponse,
     TokenDeductResponse,
+    TokenPayoutResponse,
     TokenTransaction,
     TokenTransactionsResponse,
 } from '@/types';
@@ -94,6 +95,28 @@ export function useTokens() {
         }
     };
 
+    const processPayout = async () => {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const response = await axios.post<TokenPayoutResponse>('/api/v1/tokens/payout');
+
+            balance.value = {
+                balance: 0,
+                balance_in_cents: 0,
+                balance_in_dollars: '0.00',
+            };
+
+            return response.data;
+        } catch (e) {
+            error.value = axios.isAxiosError(e) ? e.response?.data?.message || e.message : 'An error occurred';
+            throw e;
+        } finally {
+            loading.value = false;
+        }
+    };
+
     return {
         balance,
         transactions,
@@ -103,5 +126,6 @@ export function useTokens() {
         addTokens,
         deductTokens,
         fetchTransactions,
+        processPayout,
     };
 }

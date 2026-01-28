@@ -126,4 +126,57 @@ class TokenService
 
         return $transactions->toArray();
     }
+
+    /**
+     * Process a payout for the user.
+     * User receives 80% of their balance via Stripe Payout API.
+     *
+     * @throws \Exception
+     */
+    public function processPayout(User $user): array
+    {
+        $balance = $user->balance();
+
+        if ($balance < 1000) {
+            throw new \Exception('Minimum balance of 1000 tokens required for payout');
+        }
+
+        if (!$user->hasStripeId()) {
+            throw new \Exception('User must have a Stripe account to receive payouts');
+        }
+
+        // Calculate payout amount (80% of balance)
+        $payoutAmount = (int) floor($balance * 0.8);
+        $platformFee = $balance - $payoutAmount;
+
+        try {
+            // Create Stripe payout (using Stripe's Payout API)
+            $payout = $user->stripe()->payouts->create([
+                'amount' => $payoutAmount,
+                'currency' => 'usd',
+                'description' => "Token payout for {$balance} tokens",
+                'metadata' => [
+                    'user_id' => $user->id,
+                    'original_balance' => $balance,
+                    'platform_fee' => $platformFee,
+                ],
+            ]);
+
+            // Clear the user's balance
+            $user->deductBalance($balance, "Payout: {$payoutAmount} tokens (80%)");
+
+            return [
+                'payout_amount' => $payoutAmount,
+                'payout_in_cents' => $payoutAmount,
+                'payout_in_dollars' => number_format($payoutAmount / 100, 2, '.', ''),
+                'platform_fee' => $platformFee,
+                'platform_fee_in_dollars' => number_format($platformFee / 100, 2, '.', ''),
+                'original_balance' => $balance,
+                'payout_id' => $payout->id,
+                'status' => $payout->status,
+            ];
+        } catch (\Exception $e) {
+            throw new \Exception('Failed to process payout: ' . $e->getMessage());
+        }
+    }
 }

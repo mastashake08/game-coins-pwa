@@ -241,3 +241,66 @@ test('deduct without merchant id works as before', function () {
 
     expect($this->user->balance())->toBe(700);
 });
+
+test('user can request payout with sufficient balance', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(2000);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/payout');
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'data' => [
+                'payout_amount',
+                'payout_in_dollars',
+                'platform_fee',
+                'original_balance',
+                'payout_id',
+            ],
+            'message',
+        ]);
+
+    expect($this->user->balance())->toBe(0);
+});
+
+test('payout requires minimum 1000 tokens', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(500);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/payout');
+
+    $response->assertUnprocessable()
+        ->assertJson([
+            'message' => 'Minimum balance of 1000 tokens required for payout',
+        ]);
+
+    expect($this->user->balance())->toBe(500);
+});
+
+test('payout calculates 80 percent correctly', function () {
+    $this->user->createAsStripeCustomer();
+    $this->user->creditBalance(1000);
+
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/payout');
+
+    $response->assertOk()
+        ->assertJson([
+            'data' => [
+                'payout_amount' => 800,
+                'platform_fee' => 200,
+                'original_balance' => 1000,
+            ],
+        ]);
+
+    expect($this->user->balance())->toBe(0);
+});
+
+test('payout fails without stripe customer', function () {
+    $response = $this->actingAs($this->user, 'sanctum')
+        ->postJson('/api/v1/tokens/payout');
+
+    $response->assertStatus(422);
+});

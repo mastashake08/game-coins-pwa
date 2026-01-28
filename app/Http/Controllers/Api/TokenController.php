@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\AddTokensRequest;
 use App\Http\Requests\Api\DeductTokensRequest;
+use App\Http\Requests\Api\PayoutRequest;
 use App\Services\TokenService;
 use Illuminate\Http\JsonResponse;
 
@@ -88,5 +89,25 @@ class TokenController extends Controller
         return response()->json([
             'data' => $transactions,
         ]);
+    }
+
+    /**
+     * Process a payout for the authenticated user.
+     * User receives 80% of their balance, platform keeps 20%.
+     */
+    public function payout(PayoutRequest $request): JsonResponse
+    {
+        try {
+            $result = $this->tokenService->processPayout(auth()->user());
+
+            return response()->json([
+                'data' => $result,
+                'message' => 'Payout processed successfully',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 }

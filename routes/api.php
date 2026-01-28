@@ -14,5 +14,6 @@ Route::prefix('v1')->middleware(['auth:sanctum,web'])->group(function () {
         Route::post('add', [TokenController::class, 'add']);
         Route::post('deduct', [TokenController::class, 'deduct']);
         Route::get('transactions', [TokenController::class, 'transactions']);
+        Route::post('payout', [TokenController::class, 'payout']);
     });
 });

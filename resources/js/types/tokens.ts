@@ -37,3 +37,17 @@ export type TokenDeductResponse = {
 export type TokenTransactionsResponse = {
     data: TokenTransaction[];
 };
+
+export type TokenPayoutResponse = {
+    data: {
+        payout_amount: number;
+        payout_in_cents: number;
+        payout_in_dollars: string;
+        platform_fee: number;
+        platform_fee_in_dollars: string;
+        original_balance: number;
+        payout_id: string;
+        status: string;
+    };
+    message: string;
+};

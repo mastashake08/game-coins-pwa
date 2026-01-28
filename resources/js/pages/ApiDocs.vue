@@ -319,6 +319,52 @@ Content-Type: application/json</code></pre>
 }</code></pre>
                                 </div>
                             </div>
+
+                            <Separator />
+
+                            <!-- Payout -->
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-1 rounded bg-blue-100 text-blue-800 text-xs font-mono dark:bg-blue-900/20 dark:text-blue-400">
+                                        POST
+                                    </span>
+                                    <code class="text-sm">/tokens/payout</code>
+                                </div>
+                                <p class="text-sm text-muted-foreground">Request a payout of your token balance. You receive 80% via Stripe, platform keeps 20%.</p>
+                                <div class="space-y-2">
+                                    <h5 class="text-sm font-semibold">Requirements</h5>
+                                    <ul class="text-sm text-muted-foreground list-disc list-inside space-y-1">
+                                        <li>Minimum balance of 1000 tokens required</li>
+                                        <li>Must have a Stripe customer account</li>
+                                        <li>Balance is cleared after payout</li>
+                                    </ul>
+                                </div>
+                                <div class="space-y-2">
+                                    <h5 class="text-sm font-semibold">Response</h5>
+                                    <pre class="rounded-lg bg-muted p-4 overflow-x-auto text-xs"><code>{
+  "data": {
+    "payout_amount": 800,
+    "payout_in_cents": 800,
+    "payout_in_dollars": "8.00",
+    "platform_fee": 200,
+    "platform_fee_in_dollars": "2.00",
+    "original_balance": 1000,
+    "payout_id": "po_abc123",
+    "status": "pending"
+  },
+  "message": "Payout processed successfully"
+}</code></pre>
+                                </div>
+                                <div class="mt-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                                    <p class="text-sm font-semibold text-amber-900 dark:text-amber-100 mb-1">Payout Details</p>
+                                    <ul class="text-xs text-amber-800 dark:text-amber-200 space-y-1 list-disc list-inside">
+                                        <li>Payouts are processed through Stripe's Global Payout API</li>
+                                        <li>You receive 80% of your balance, platform fee is 20%</li>
+                                        <li>Payout status may be: pending, paid, failed, or canceled</li>
+                                        <li>Your token balance is cleared immediately upon successful request</li>
+                                    </ul>
+                                </div>
+                            </div>
                         </CardContent>
                     </Card>
                 </section>
